@@ -1,0 +1,31 @@
+@use '../../styles/variables' as *;
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 400px) 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 10px 10px;
+
+  @include mobile {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.searchWrap {
+  grid-column: 2;
+
+  @include mobile {
+    grid-column: 1;
+  }
+}
+
+.profile {
+  grid-column: 3;
+  justify-self: end;
+
+  @include mobile {
+    grid-column: 2;
+  }
+}

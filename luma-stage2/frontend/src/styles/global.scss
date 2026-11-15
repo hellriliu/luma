@@ -1,0 +1,51 @@
+@use 'variables' as *;
+
+:root {
+  --luma-bg: #{$bg-color};
+  --luma-sidebar: #{$sidebar-color};
+  --luma-card: #{$card-color};
+  --luma-header: #{$header-color};
+  --luma-player: #{$player-color};
+  --luma-text: #{$text-color};
+  --luma-text-muted: #{$text-muted};
+  --luma-accent: #{$accent-color};
+  --luma-hover: #{$hover-color};
+  --luma-cover: #{$cover-color};
+  --luma-like: #{$like-color};
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: $bg-color;
+  color: $text-color;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+// Тонкие скроллбары в цветах темы
+* {
+  scrollbar-width: thin;
+  scrollbar-color: $card-color transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $card-color;
+  border-radius: 4px;
+}

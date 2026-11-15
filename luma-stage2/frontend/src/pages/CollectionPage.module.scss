@@ -1,0 +1,75 @@
+@use '../styles/variables' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 10px 10px 20px;
+  padding: 30px;
+  border-radius: 10px;
+  background: $header-color;
+
+  @include mobile {
+    flex-direction: column;
+    gap: 16px;
+    margin: 0 0 16px;
+    padding: 20px;
+    text-align: center;
+  }
+}
+
+.cover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  border-radius: 5px;
+  background: $cover-color;
+  color: $text-muted;
+  font-size: 60px;
+
+  @include mobile {
+    width: 140px;
+    height: 140px;
+    font-size: 44px;
+  }
+}
+
+.info {
+  min-width: 0;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 700;
+  color: $text-color;
+}
+
+.name {
+  margin: 10px 0;
+  font-size: 48px;
+  line-height: 1.1;
+  color: $text-color;
+  overflow-wrap: anywhere;
+
+  @include mobile {
+    font-size: 30px;
+  }
+}
+
+.meta {
+  font-size: 14px;
+  color: $text-color;
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+.message {
+  padding: 40px;
+  text-align: center;
+  font-size: 16px;
+  color: $text-muted;
+}

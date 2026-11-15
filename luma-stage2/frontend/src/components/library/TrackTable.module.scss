@@ -1,0 +1,94 @@
+@use '../../styles/variables' as *;
+
+.table {
+  padding: 0 10px 20px;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 56px;
+  align-items: center;
+  gap: 12px;
+}
+
+.head {
+  padding: 10px 10px;
+  border-bottom: 1px solid $card-color;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: $text-muted;
+}
+
+.row {
+  height: 50px;
+  padding: 0 10px;
+  margin: 2px 0;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: $card-color;
+    outline: none;
+  }
+}
+
+.num {
+  text-align: center;
+  font-size: 16px;
+  color: $text-muted;
+}
+
+.titleCell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+  color: $text-color;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active .title,
+.active .num {
+  color: $accent-color;
+}
+
+.artist {
+  font-size: 12px;
+  color: $text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.duration {
+  text-align: right;
+  font-size: 14px;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.headIcon {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  font-size: 16px;
+  color: $text-muted;
+}

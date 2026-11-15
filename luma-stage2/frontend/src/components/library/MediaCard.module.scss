@@ -1,0 +1,44 @@
+@use '../../styles/variables' as *;
+
+.card {
+  display: block;
+  padding: 15px;
+  border-radius: 10px;
+  background: $card-color;
+  text-decoration: none;
+  transition: background 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    background: $hover-color;
+    outline: none;
+  }
+}
+
+.cover {
+  display: grid;
+  place-items: center;
+  height: 180px;
+  border-radius: 5px;
+  background: $cover-color;
+  color: $text-muted;
+  font-size: 50px;
+
+  @include mobile {
+    height: 120px;
+  }
+}
+
+.title {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: $text-color;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin-top: 2px;
+  font-size: 13px;
+  color: $text-muted;
+}
