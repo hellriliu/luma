@@ -1,0 +1,31 @@
+# зависимости и сборка
+node_modules/
+.next/
+out/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# секреты — НИКОГДА не коммитить
+.env
+.env.local
+.env.*.local
+*service-account*.json
+serviceAccountKey.json
+
+# Firebase-эмулятор и логи
+firebase-debug.log
+.firebase/
+firestore-debug.log
+ui-debug.log
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# музыка из исходника
+музык/
+*.mp3
