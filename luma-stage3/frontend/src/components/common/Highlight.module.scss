@@ -1,0 +1,8 @@
+@use '../../styles/variables' as *;
+
+.mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: $accent-color;
+  color: $bg-color;
+}

@@ -1,0 +1,62 @@
+@use '../../styles/variables' as *;
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: $bg-color;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 12px;
+  background: $header-color;
+
+  @include mobile {
+    padding: 24px 20px;
+  }
+}
+
+.logo {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: $accent-color;
+}
+
+.title {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 400;
+  color: $text-color;
+}
+
+.footer {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.link {
+  color: $accent-color;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $text-muted;
+}

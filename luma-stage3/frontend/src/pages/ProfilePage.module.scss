@@ -1,0 +1,40 @@
+@use '../styles/variables' as *;
+
+.card {
+  max-width: 520px;
+  margin: 10px;
+  padding: 24px;
+  border-radius: 10px;
+  background: $header-color;
+
+  @include mobile {
+    margin: 0;
+    padding: 20px 16px;
+  }
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: 28px;
+  color: $text-color;
+}
+
+.email {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: $text-muted;
+}
+
+.note {
+  margin: 20px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $text-muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
