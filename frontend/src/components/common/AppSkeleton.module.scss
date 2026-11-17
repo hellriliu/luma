@@ -1,0 +1,33 @@
+@use '../../styles/variables' as *;
+
+.shell {
+  display: grid;
+  grid-template-columns: $panel-default 1fr $panel-default;
+  grid-template-rows: 1fr $player-height;
+  height: 100vh;
+  height: 100dvh;
+  background: $bg-color;
+
+  @include mobile {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr $mobile-player-height;
+  }
+}
+
+.panel {
+  background: $sidebar-color;
+  padding: 20px;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.center {
+  padding: 20px;
+}
+
+.player {
+  grid-column: 1 / -1;
+  background: $player-color;
+}

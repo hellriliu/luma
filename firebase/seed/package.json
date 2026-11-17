@@ -1,0 +1,13 @@
+{
+  "name": "luma-seed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node seed.mjs data",
+    "admin": "node seed.mjs admin"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0"
+  }
+}

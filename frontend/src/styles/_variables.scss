@@ -1,0 +1,33 @@
+// Палитра исходника luma.py (HEX сохранены точно).
+// ВАЖНО: значения должны совпадать с src/theme/palette.ts
+// (это проверяет тест src/theme/palette.test.ts).
+$bg-color: #091540;
+$sidebar-color: #060E2B;
+$card-color: #3D518C;
+$header-color: #1E2A5A;
+$player-color: #060E2B;
+$text-color: #ABD2FA;
+$text-muted: #7692FF;
+$accent-color: #7692FF;
+$hover-color: #1B2CC1;
+$cover-color: #2A3A6B;
+$handle-color: #091540;
+$like-color: #ff4757;
+
+// Размеры из исходника
+$panel-default: 250px;
+$panel-min: 200px;
+$panel-max: 400px;
+$player-height: 90px;
+$handle-width: 5px;
+
+// Мобильная раскладка
+$mobile-player-height: 72px;
+$bottom-nav-height: 56px;
+$bp-desktop: 1024px; // ТЗ: ПК от 1024×768
+
+@mixin mobile {
+  @media (max-width: #{$bp-desktop - 1px}) {
+    @content;
+  }
+}

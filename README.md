@@ -1,10 +1,13 @@
 # LUMA — интеллектуальная музыкальная платформа
 
-Статус: Этап 1 (архитектура, модель данных, Security Rules, зависимости).
-Подробности: docs/ARCHITECTURE.md. Полный README (запуск, деплой, бэкапы)
-будет на Этапе 8.
+Статус: Этап 3 из 8 (авторизация, каталог, поиск, страницы трека/исполнителя/альбома).
 
-Быстрая проверка:
+- Этап 1: архитектура, модель данных, Security Rules — docs/ARCHITECTURE.md
+- Этап 2: интерфейс и плеер — docs/STAGE2.md
+- Этап 3: авторизация, каталог, поиск — docs/STAGE3.md (там же инструкция запуска)
 
-    cd frontend && cp .env.example .env.local && npm install && npm run typecheck
-    cd ../firebase && firebase emulators:start
+Быстрый старт (локально, без облака): см. раздел «Запуск с эмуляторами» в docs/STAGE3.md.
+
+    cd frontend && cp .env.example .env.local && npm install
+    npm test        # палитра SASS/TS, поисковые ключи
+    npm run dev     # http://localhost:3000
