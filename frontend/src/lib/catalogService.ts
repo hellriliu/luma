@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  documentId,
   getDoc,
   getDocs,
   limit,
@@ -116,4 +117,31 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResults> {
     artists: artists.docs.filter(keep).map((d) => mapArtist(d.id, d.data())),
     albums: albums.docs.filter(keep).map((d) => mapAlbum(d.id, d.data())),
   };
+}
+
+/** Лимит значений в запросе `in` */
+const IN_QUERY_LIMIT = 30;
+
+export interface TracksByIds {
+  tracks: CatalogTrack[];
+  /** id, которых нет в каталоге (трек удалён) */
+  missing: string[];
+}
+
+/** Загрузка треков по списку id пачками (для плейлистов и истории) */
+export async function fetchTracksByIds(ids: readonly string[]): Promise<TracksByIds> {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return { tracks: [], missing: [] };
+
+  const { db } = getFirebase();
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += IN_QUERY_LIMIT) {
+    chunks.push(unique.slice(i, i + IN_QUERY_LIMIT));
+  }
+  const snapshots = await Promise.all(
+    chunks.map((chunk) => getDocs(query(collection(db, 'tracks'), where(documentId(), 'in', chunk)))),
+  );
+  const tracks = snapshots.flatMap((snapshot) => snapshot.docs.map((d) => mapTrack(d.id, d.data())));
+  const found = new Set(tracks.map((t) => t.id));
+  return { tracks, missing: unique.filter((id) => !found.has(id)) };
 }

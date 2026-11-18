@@ -1,6 +1,8 @@
 /**
  * Служебный скрипт (Admin SDK, обходит Security Rules).
  *   node seed.mjs data              — тестовые исполнители, альбомы и треки (аудио-тоны в Storage)
+ *   node seed.mjs data --no-audio   — то же без загрузки аудио (Storage не нужен; воспроизведение не работает)
+ *   node seed.mjs listens <email>   — тестовая история прослушиваний пользователя (для страницы «История»)
  *   node seed.mjs admin <email>     — назначить пользователя администратором
  *
  * Эмулятор: FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
@@ -11,11 +13,12 @@
 import { randomUUID } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
-const bucketName = process.env.FIREBASE_STORAGE_BUCKET ?? (projectId ? `${projectId}.appspot.com` : undefined);
+const bucketName = process.env.FIREBASE_STORAGE_BUCKET ?? (projectId ? `${projectId}.firebasestorage.app` : undefined);
+const noAudio = process.argv.includes('--no-audio');
 if (!projectId) {
   console.error('Укажите FIREBASE_PROJECT_ID');
   process.exit(1);
@@ -142,7 +145,7 @@ async function seedData() {
     const id = `track-${String(n).padStart(2, '0')}`;
     const album = albumById[albumId];
     const artist = artistById[album.artistId];
-    const audioUrl = await uploadAudio(id, makeToneWav(freqs, seconds));
+    const audioUrl = noAudio ? '' : await uploadAudio(id, makeToneWav(freqs, seconds));
     await db.doc(`tracks/${id}`).set({
       title,
       artistId: artist.id,
@@ -177,10 +180,42 @@ async function makeAdmin(email) {
   console.log(`Пользователь ${email} (${user.uid}) теперь администратор. Перезайдите в приложение.`);
 }
 
+async function seedListens(email) {
+  if (!email) {
+    console.error('Использование: node seed.mjs listens <email>');
+    process.exit(1);
+  }
+  const user = await getAuth().getUserByEmail(email);
+  const tracks = (await db.collection('tracks').get()).docs;
+  if (tracks.length === 0) {
+    console.error('Каталог пуст: сначала выполните node seed.mjs data');
+    process.exit(1);
+  }
+  const now = Date.now();
+  for (let i = 0; i < 24; i += 1) {
+    const track = tracks[(i * 5 + 3) % tracks.length];
+    const duration = track.data().durationSec;
+    const skipped = i % 6 === 0;
+    const listenedSec = skipped ? 6 + (i % 10) : Math.round(duration * (0.6 + ((i * 7) % 40) / 100));
+    const completion = Math.min(100, Math.round((listenedSec / duration) * 100));
+    await db.collection('listens').doc(randomUUID()).set({
+      userId: user.uid,
+      trackId: track.id,
+      startedAt: Timestamp.fromMillis(now - i * 3 * 3600 * 1000 - (i % 5) * 60000),
+      listenedSec,
+      completionPercent: skipped ? Math.min(completion, 29) : completion,
+      isRepeat: i % 7 === 0 && i > 0,
+      skipped,
+    });
+  }
+  console.log(`Создано 24 тестовых прослушивания для ${email}.`);
+}
+
 const [command, arg] = process.argv.slice(2);
 if (command === 'data') await seedData();
+else if (command === 'listens') await seedListens(arg);
 else if (command === 'admin') await makeAdmin(arg);
 else {
-  console.error('Команды: data | admin <email>');
+  console.error('Команды: data [--no-audio] | admin <email> | listens <email>');
   process.exit(1);
 }

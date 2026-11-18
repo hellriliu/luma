@@ -59,3 +59,10 @@ export function mapUser(uid: string, data: DocumentData): AuthUser {
 export function stringSet(value: unknown): Set<string> {
   return new Set(Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
 }
+
+/** Массив строк из поля Firestore (остальные элементы отбрасываются) */
+export function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
+export { str as readString, num as readNumber };

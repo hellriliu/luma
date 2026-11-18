@@ -85,6 +85,12 @@ export function AudioEngine(): null {
       }
       return;
     }
+    if (audioUrl === '') {
+      // Трек добавлен без файла (например, seed --no-audio)
+      audio.pause();
+      dispatch(setError(ru.player.noAudio));
+      return;
+    }
     audio.src = audioUrl;
     if (playingRef.current) void safePlay(audio, dispatch);
   }, [audioUrl, playToken, dispatch]);

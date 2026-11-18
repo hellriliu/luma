@@ -1,7 +1,10 @@
 import { memo, useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import { Highlight } from '@/components/common/Highlight';
 import { LikeButton } from '@/components/common/LikeButton';
 import { ru } from '@/i18n/ru';
@@ -17,7 +20,7 @@ interface RowProps {
   active: boolean;
   highlight: readonly string[];
   onPlay: (index: number) => void;
-  onMore: (track: PlayerTrack) => void;
+  onMore: (track: PlayerTrack, anchor: HTMLElement) => void;
 }
 
 /** Строка таблицы: #, название + исполнитель, ❤ и •••, длительность */
@@ -30,7 +33,7 @@ const TrackRow = memo(function TrackRow({ track, index, active, highlight, onPla
   };
   const handleMore = (event: MouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation();
-    onMore(track);
+    onMore(track, event.currentTarget);
   };
 
   return (
@@ -57,7 +60,8 @@ const TrackRow = memo(function TrackRow({ track, index, active, highlight, onPla
         <IconButton
           size="small"
           onClick={handleMore}
-          aria-label={ru.table.addToPlaylist}
+          aria-label={ru.table.moreActions}
+          aria-haspopup="menu"
           sx={{ color: palette.text, '&:hover': { backgroundColor: palette.hover } }}
         >
           <MoreHorizIcon fontSize="small" />
@@ -76,14 +80,31 @@ interface Props {
   onPlay: (index: number) => void;
   /** Слова поискового запроса для подсветки (нижний регистр) */
   highlight?: readonly string[];
+  /** Если задан — в меню «•••» появляется пункт удаления трека из списка */
+  onRemove?: (track: PlayerTrack) => void;
+  removeLabel?: string;
 }
 
-/** Таблица треков плейлиста/альбома. Одно диалоговое окно «Куда добавить?» на всю таблицу. */
 const NO_HIGHLIGHT: readonly string[] = [];
 
-export function TrackTable({ tracks, currentTrackId, onPlay, highlight = NO_HIGHLIGHT }: Props) {
+interface MenuState {
+  anchor: HTMLElement;
+  track: PlayerTrack;
+}
+
+/** Таблица треков. Меню «•••»: добавить в плейлист, страница трека, убрать из списка. */
+export function TrackTable({
+  tracks,
+  currentTrackId,
+  onPlay,
+  highlight = NO_HIGHLIGHT,
+  onRemove,
+  removeLabel = ru.collection.removeFromPlaylist,
+}: Props) {
+  const [menu, setMenu] = useState<MenuState | null>(null);
   const [addTrack, setAddTrack] = useState<PlayerTrack | null>(null);
-  const handleMore = useCallback((track: PlayerTrack) => setAddTrack(track), []);
+  const handleMore = useCallback((track: PlayerTrack, anchor: HTMLElement) => setMenu({ anchor, track }), []);
+  const closeMenu = (): void => setMenu(null);
 
   if (tracks.length === 0) {
     return <div className={styles.empty}>{ru.collection.empty}</div>;
@@ -112,6 +133,33 @@ export function TrackTable({ tracks, currentTrackId, onPlay, highlight = NO_HIGH
           onMore={handleMore}
         />
       ))}
+
+      <Menu anchorEl={menu?.anchor ?? null} open={menu !== null} onClose={closeMenu}>
+        <MenuItem
+          onClick={() => {
+            setAddTrack(menu?.track ?? null);
+            closeMenu();
+          }}
+        >
+          {ru.table.addToPlaylist}
+        </MenuItem>
+        {menu ? (
+          <MenuItem component={Link} to={`/track/${menu.track.id}`} onClick={closeMenu}>
+            {ru.table.openTrack}
+          </MenuItem>
+        ) : null}
+        {onRemove ? (
+          <MenuItem
+            onClick={() => {
+              if (menu) onRemove(menu.track);
+              closeMenu();
+            }}
+          >
+            {removeLabel}
+          </MenuItem>
+        ) : null}
+      </Menu>
+
       <AddToPlaylistDialog track={addTrack} onClose={() => setAddTrack(null)} />
     </div>
   );

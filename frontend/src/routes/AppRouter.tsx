@@ -5,6 +5,7 @@ import { AlbumPage } from '@/pages/AlbumPage';
 import { ArtistPage } from '@/pages/ArtistPage';
 import { CollectionPage } from '@/pages/CollectionPage';
 import { HardRedirect } from '@/pages/HardRedirect';
+import { HistoryPage } from '@/pages/HistoryPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProfilePage } from '@/pages/ProfilePage';
@@ -34,7 +35,7 @@ export function AppRouter() {
             <Route path="album/:id" element={<AlbumPage />} />
             <Route path="playlist/:id" element={<CollectionPage />} />
             <Route path="favorites" element={<CollectionPage favorites />} />
-            <Route path="history" element={<StubPage title="История прослушиваний" stage={4} />} />
+            <Route path="history" element={<HistoryPage />} />
             <Route path="stats" element={<StubPage title="Статистика" stage={6} />} />
             <Route path="recommendations" element={<StubPage title="Рекомендации" stage={6} />} />
             <Route path="profile" element={<ProfilePage />} />

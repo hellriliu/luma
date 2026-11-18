@@ -3,9 +3,10 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import { useLibraryActions } from '@/hooks/useLibraryActions';
 import { ru } from '@/i18n/ru';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { addTrackToCollection, selectCollections } from '@/store/librarySlice';
+import { useAppSelector } from '@/store/hooks';
+import { selectCollections } from '@/store/librarySlice';
 import { palette } from '@/theme/palette';
 import type { PlayerTrack } from '@/types/player';
 
@@ -17,11 +18,11 @@ interface Props {
 
 /** Модальное окно «Куда добавить?» (add_track_to_playlist_dialog в исходнике) */
 export function AddToPlaylistDialog({ track, onClose }: Props) {
-  const dispatch = useAppDispatch();
   const { enqueueSnackbar } = useSnackbar();
+  const { addTrack } = useLibraryActions();
   const collections = useAppSelector(selectCollections);
 
-  // Альбомы и «Luma под вас» (формируется автоматически) вручную не редактируются
+  // «Luma под вас» формируется автоматически и вручную не редактируется
   const targets = collections.filter((c) => c.kind === 'playlist' && c.special !== 'recommended');
 
   const handlePick = (collectionId: string): void => {
@@ -30,7 +31,7 @@ export function AddToPlaylistDialog({ track, onClose }: Props) {
     if (target.trackIds.includes(track.id)) {
       enqueueSnackbar(ru.toasts.trackAlready(target.name), { variant: 'info' });
     } else {
-      dispatch(addTrackToCollection({ collectionId, track }));
+      addTrack(collectionId, track);
       enqueueSnackbar(ru.toasts.trackAdded(target.name), { variant: 'success' });
     }
     onClose();

@@ -1,39 +1,28 @@
 import { useCallback } from 'react';
+import { getDocsFromServer } from 'firebase/firestore';
 import { useSnackbar } from 'notistack';
-import { fetchLibrary } from '@/lib/libraryService';
 import { ru } from '@/i18n/ru';
-import { useAppDispatch, useAppSelector, useAppStore } from '@/store/hooks';
-import { libraryFailed, libraryLoaded, libraryLoading } from '@/store/librarySlice';
+import { playlistsQuery } from '@/lib/libraryService';
+import { useAppSelector } from '@/store/hooks';
 
 /**
- * Загрузка/обновление медиатеки (кнопка 🔄 и первичная загрузка).
- * showToast=false — тихая первичная загрузка.
+ * Кнопка 🔄: принудительно читает плейлисты с сервера. Слушатель LibrarySync
+ * получает свежие данные и обновляет интерфейс сам.
  */
 export function useLibraryLoader(): (showToast: boolean) => Promise<void> {
-  const dispatch = useAppDispatch();
-  const store = useAppStore();
   const uid = useAppSelector((state) => state.auth.user?.uid ?? null);
   const { enqueueSnackbar } = useSnackbar();
 
   return useCallback(
     async (showToast: boolean) => {
       if (uid === null) return;
-      // Этап 3: медиатека живёт только в памяти — повторная загрузка стёрла бы лайки.
-      // Этап 4: данные придут из Firestore, и обновление станет настоящим.
-      if (store.getState().library.collections.length > 0) {
-        if (showToast) enqueueSnackbar(ru.toasts.libraryRefreshed, { variant: 'success' });
-        return;
-      }
-      dispatch(libraryLoading());
       try {
-        const data = await fetchLibrary(uid);
-        dispatch(libraryLoaded(data));
+        await getDocsFromServer(playlistsQuery(uid));
         if (showToast) enqueueSnackbar(ru.toasts.libraryRefreshed, { variant: 'success' });
       } catch {
-        dispatch(libraryFailed());
         enqueueSnackbar(ru.toasts.libraryFailed, { variant: 'error' });
       }
     },
-    [dispatch, store, uid, enqueueSnackbar],
+    [uid, enqueueSnackbar],
   );
 }
