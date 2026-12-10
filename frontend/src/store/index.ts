@@ -3,12 +3,12 @@ import authReducer from './authSlice';
 import libraryReducer from './librarySlice';
 import playerReducer from './playerSlice';
 import searchReducer from './searchSlice';
+import statsReducer from './statsSlice';
 import uiReducer from './uiSlice';
 
 /**
  * Фабрика стора: свой экземпляр на каждый рендер провайдера
  * (безопасно для SSR — состояние не делится между запросами).
- * Слайс stats появится на Этапе 6.
  */
 export const makeStore = () =>
   configureStore({
@@ -17,6 +17,7 @@ export const makeStore = () =>
       player: playerReducer,
       library: libraryReducer,
       search: searchReducer,
+      stats: statsReducer,
       ui: uiReducer,
     },
   });

@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import { LoadError } from '@/components/common/LoadError';
 import { PageMeta } from '@/components/common/PageMeta';
+import { EntityCard } from '@/components/library/EntityCard';
 import { MediaCard } from '@/components/library/MediaCard';
 import { TrackTable } from '@/components/library/TrackTable';
 import { useCatalogPages } from '@/hooks/useCatalogPages';
@@ -10,10 +11,7 @@ import { ru } from '@/i18n/ru';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectCollections, selectLibraryStatus } from '@/store/librarySlice';
 import { selectCurrentTrack, setQueue } from '@/store/playerSlice';
-import type { LibraryCollection } from '@/types/library';
 import styles from './HomePage.module.scss';
-
-const isCollection = (value: LibraryCollection | undefined): value is LibraryCollection => value !== undefined;
 
 /**
  * Главная: «С чего начать» и «Твои плейлисты».
@@ -48,15 +46,14 @@ export function HomePage() {
     [dispatch, catalog.tracks],
   );
 
-  const { start, mine } = useMemo(() => {
-    const favorites = collections.find((c) => c.special === 'favorites');
-    const recommended = collections.find((c) => c.special === 'recommended');
-    const albums = collections.filter((c) => c.kind === 'album');
-    return {
-      start: [favorites, recommended, ...albums].filter(isCollection).slice(0, 4),
+  const { favorites, albums, mine } = useMemo(
+    () => ({
+      favorites: collections.find((c) => c.special === 'favorites'),
+      albums: collections.filter((c) => c.kind === 'album'),
       mine: collections.filter((c) => c.kind === 'playlist' && c.special === null),
-    };
-  }, [collections]);
+    }),
+    [collections],
+  );
 
   const loading = status === 'idle' || status === 'loading';
 
@@ -70,11 +67,12 @@ export function HomePage() {
             <Skeleton key={i} variant="rounded" height={260} />
           ))}
         </div>
-      ) : start.length === 0 ? (
-        <div className={styles.empty}>{ru.home.empty}</div>
       ) : (
         <div className={styles.grid}>
-          {start.map((c) => (
+          {favorites ? <MediaCard collection={favorites} /> : null}
+          {/* «Luma под вас» формируется аналитическим модулем, а не хардкодом (ТЗ, аналитический блок «г») */}
+          <EntityCard to="/recommendations" title={ru.recommendations.title} subtitle={ru.collection.playlist} icon="✨" />
+          {albums.slice(0, 2).map((c) => (
             <MediaCard key={c.id} collection={c} />
           ))}
         </div>

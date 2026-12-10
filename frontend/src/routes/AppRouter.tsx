@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Skeleton from '@mui/material/Skeleton';
 import { RequireAdmin, RequireAuth } from '@/components/auth/RequireAuth';
 import { AppShell } from '@/components/layout/AppShell';
 import { AlbumPage } from '@/pages/AlbumPage';
@@ -12,6 +14,14 @@ import { ProfilePage } from '@/pages/ProfilePage';
 import { SearchPage } from '@/pages/SearchPage';
 import { StubPage } from '@/pages/StubPage';
 import { TrackPage } from '@/pages/TrackPage';
+
+// Тяжёлые страницы (графики Recharts) грузятся отдельным чанком — только при открытии
+const StatsPage = lazy(() => import('@/pages/StatsPage').then((m) => ({ default: m.StatsPage })));
+const RecommendationsPage = lazy(() =>
+  import('@/pages/RecommendationsPage').then((m) => ({ default: m.RecommendationsPage })),
+);
+
+const pageFallback = <Skeleton variant="rounded" height={280} sx={{ m: 1 }} aria-busy="true" />;
 
 /**
  * Маршруты авторизованной части (React Router внутри Next.js catch-all).
@@ -36,8 +46,22 @@ export function AppRouter() {
             <Route path="playlist/:id" element={<CollectionPage />} />
             <Route path="favorites" element={<CollectionPage favorites />} />
             <Route path="history" element={<HistoryPage />} />
-            <Route path="stats" element={<StubPage title="Статистика" stage={6} />} />
-            <Route path="recommendations" element={<StubPage title="Рекомендации" stage={6} />} />
+            <Route
+              path="stats"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <StatsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="recommendations"
+              element={
+                <Suspense fallback={pageFallback}>
+                  <RecommendationsPage />
+                </Suspense>
+              }
+            />
             <Route path="profile" element={<ProfilePage />} />
 
             <Route element={<RequireAdmin />}>

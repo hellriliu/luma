@@ -48,6 +48,8 @@ interface Props {
 export function Sidebar({ onNavigate }: Props) {
   const navigate = useNavigate();
   const collections = useAppSelector(selectCollections);
+  const favorites = collections.find((c) => c.special === 'favorites');
+  const others = collections.filter((c) => c.special !== 'favorites');
   const loadLibrary = useLibraryLoader();
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -89,7 +91,17 @@ export function Sidebar({ onNavigate }: Props) {
 
       <nav className={styles.list} aria-label={ru.nav.library}>
         <div className={styles.label}>{ru.nav.library}</div>
-        {collections.map((c) => (
+        {favorites ? <SidebarItem collection={favorites} onNavigate={onNavigate} /> : null}
+        <Link to="/recommendations" className={styles.item} onClick={onNavigate}>
+          <span className={styles.icon} aria-hidden="true">
+            ✨
+          </span>
+          <span className={styles.text}>
+            <span className={styles.title}>{ru.recommendations.title}</span>
+            <span className={styles.sub}>{ru.recommendations.sidebarSub}</span>
+          </span>
+        </Link>
+        {others.map((c) => (
           <SidebarItem key={c.id} collection={c} onNavigate={onNavigate} />
         ))}
       </nav>
