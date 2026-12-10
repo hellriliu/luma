@@ -1,0 +1,27 @@
+@use '../../styles/variables' as *;
+
+.card {
+  min-width: 0;
+  padding: 16px 18px 12px;
+  border-radius: 10px;
+  background: $header-color;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  color: $text-color;
+}
+
+.body {
+  position: relative;
+}

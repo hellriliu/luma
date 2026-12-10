@@ -1,7 +1,7 @@
 /**
  * Служебный скрипт (Admin SDK, обходит Security Rules).
  *   node seed.mjs data              — тестовые исполнители, альбомы и треки (аудио-тоны в Storage)
- *   node seed.mjs data --no-audio   — то же без загрузки аудио (Storage не нужен; воспроизведение не работает)
+ *   node seed.mjs data --no-audio   — то же без Storage: звук синтезируется в браузере (для проверки)
  *   node seed.mjs listens <email>   — тестовая история прослушиваний пользователя (для страницы «История»)
  *   node seed.mjs admin <email>     — назначить пользователя администратором
  *
@@ -145,7 +145,8 @@ async function seedData() {
     const id = `track-${String(n).padStart(2, '0')}`;
     const album = albumById[albumId];
     const artist = artistById[album.artistId];
-    const audioUrl = noAudio ? '' : await uploadAudio(id, makeToneWav(freqs, seconds));
+    // --no-audio: файл не загружается, плеер синтезирует тон по адресу demo:частоты:секунды
+    const audioUrl = noAudio ? `demo:${freqs.join(',')}:${seconds}` : await uploadAudio(id, makeToneWav(freqs, seconds));
     await db.doc(`tracks/${id}`).set({
       title,
       artistId: artist.id,
