@@ -5,6 +5,7 @@ import Drawer from '@mui/material/Drawer';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import { ErrorFallback } from '@/components/common/ErrorFallback';
+import { reportClientError } from '@/lib/errorReporting';
 import { PlayerBar } from '@/components/player/PlayerBar';
 import { useResizablePanel } from '@/hooks/useResizablePanel';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -25,8 +26,15 @@ import { TopBar } from './TopBar';
 /** Контент центральной области с перехватом ошибок отрисовки страницы */
 function PageOutlet() {
   const { pathname } = useLocation();
+  const uid = useAppSelector((s) => s.auth.user?.uid ?? null);
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[pathname]}>
+    <ErrorBoundary
+      FallbackComponent={ErrorFallback}
+      resetKeys={[pathname]}
+      onError={(error) => {
+        if (uid !== null) reportClientError(uid, error, pathname); // попадает в админ-мониторинг
+      }}
+    >
       <Outlet />
     </ErrorBoundary>
   );

@@ -1,0 +1,212 @@
+@use '../../styles/variables' as *;
+
+.title {
+  margin: 10px 10px 12px;
+  font-size: 28px;
+  color: $text-color;
+
+  @include mobile {
+    margin: 4px 0 12px;
+  }
+}
+
+.page {
+  padding-bottom: 24px;
+}
+
+.block {
+  margin: 0 10px 16px;
+
+  @include mobile {
+    margin: 0 0 16px;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 180px;
+}
+
+.tableWrap {
+  border-radius: 10px;
+  background: $header-color;
+  overflow: hidden;
+}
+
+.thumb {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: $card-color;
+  overflow: hidden;
+  font-size: 18px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.cellMain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+}
+
+.muted {
+  color: $text-muted;
+  font-size: 13px;
+}
+
+.note {
+  margin: 8px 0;
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.section {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: $text-color;
+}
+
+.fileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.fileName {
+  font-size: 13px;
+  color: $text-muted;
+  overflow-wrap: anywhere;
+}
+
+.sliderRow {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: $text-color;
+}
+
+.sliderValue {
+  text-align: right;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 10px;
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+}
+
+.tile {
+  display: block;
+  padding: 20px;
+  border-radius: 10px;
+  background: $card-color;
+  text-decoration: none;
+  transition: background 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    background: $hover-color;
+    outline: none;
+  }
+}
+
+.tileIcon {
+  font-size: 32px;
+}
+
+.tileTitle {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: $text-color;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+
+  @include mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stat {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: $header-color;
+}
+
+.statValue {
+  font-size: 26px;
+  font-weight: 700;
+  color: $text-color;
+}
+
+.statLabel {
+  margin-top: 2px;
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.card {
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: $header-color;
+}
+
+.cardTitle {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: $text-color;
+}
+
+.mono {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

@@ -117,9 +117,9 @@ export function parseRecommendations(raw: unknown): RecommendationsData {
 }
 
 // ---------- запросы ----------
-async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+async function request(path: string, init: RequestInit = {}, timeoutMs: number = ANALYTICS_TIMEOUT_MS): Promise<unknown> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ANALYTICS_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await apiFetch<unknown>(path, { ...init, signal: controller.signal });
   } catch (error) {
@@ -151,6 +151,66 @@ export async function fetchActivity(period: Period): Promise<ActivityData> {
 /** Пересчитывает профиль и рекомендации на сервере и возвращает свежий результат */
 export async function fetchRecommendations(): Promise<RecommendationsData> {
   return parseRecommendations(await request('/api/recommendations'));
+}
+
+// ---------- админ-панель ----------
+/** K-Means читает всю коллекцию listens — даём больше времени, чем графикам */
+const CLUSTER_TIMEOUT_MS = 180_000;
+
+export interface MonitoringData {
+  users: number;
+  tracks: number;
+  listens: number;
+  listensLast24h: number;
+  errorsLast24h: number;
+}
+
+export interface ClusterRunData {
+  playsRecounted: number;
+  profilesRebuilt: number;
+  tracksClustered: number;
+  tracksK: number | null;
+  tracksSilhouette: number | null;
+  usersClustered: number;
+  usersK: number | null;
+  usersSilhouette: number | null;
+}
+
+const nullableNum = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+export function parseMonitoring(raw: unknown): MonitoringData {
+  const d = isRec(raw) ? raw : {};
+  return {
+    users: num(d['users']),
+    tracks: num(d['tracks']),
+    listens: num(d['listens']),
+    listensLast24h: num(d['listensLast24h']),
+    errorsLast24h: num(d['errorsLast24h']),
+  };
+}
+
+export function parseClusterRun(raw: unknown): ClusterRunData {
+  const d = isRec(raw) ? raw : {};
+  return {
+    playsRecounted: num(d['playsRecounted']),
+    profilesRebuilt: num(d['profilesRebuilt']),
+    tracksClustered: num(d['tracksClustered']),
+    tracksK: nullableNum(d['tracksK']),
+    tracksSilhouette: nullableNum(d['tracksSilhouette']),
+    usersClustered: num(d['usersClustered']),
+    usersK: nullableNum(d['usersK']),
+    usersSilhouette: nullableNum(d['usersSilhouette']),
+  };
+}
+
+/** Счётчики платформы (только admin) */
+export async function fetchMonitoring(): Promise<MonitoringData> {
+  return parseMonitoring(await request('/api/admin/monitoring'));
+}
+
+/** Запуск K-Means (только admin) */
+export async function runClustering(): Promise<ClusterRunData> {
+  return parseClusterRun(await request('/api/cluster/run', { method: 'POST' }, CLUSTER_TIMEOUT_MS));
 }
 
 export { ApiError };

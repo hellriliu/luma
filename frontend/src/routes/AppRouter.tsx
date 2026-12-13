@@ -12,13 +12,19 @@ import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { SearchPage } from '@/pages/SearchPage';
-import { StubPage } from '@/pages/StubPage';
 import { TrackPage } from '@/pages/TrackPage';
 
 // Тяжёлые страницы (графики Recharts) грузятся отдельным чанком — только при открытии
 const StatsPage = lazy(() => import('@/pages/StatsPage').then((m) => ({ default: m.StatsPage })));
 const RecommendationsPage = lazy(() =>
   import('@/pages/RecommendationsPage').then((m) => ({ default: m.RecommendationsPage })),
+);
+
+const AdminHomePage = lazy(() => import('@/pages/AdminHomePage').then((m) => ({ default: m.AdminHomePage })));
+const AdminContentPage = lazy(() => import('@/pages/AdminContentPage').then((m) => ({ default: m.AdminContentPage })));
+const AdminUsersPage = lazy(() => import('@/pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
+const AdminMonitoringPage = lazy(() =>
+  import('@/pages/AdminMonitoringPage').then((m) => ({ default: m.AdminMonitoringPage })),
 );
 
 const pageFallback = <Skeleton variant="rounded" height={280} sx={{ m: 1 }} aria-busy="true" />;
@@ -65,10 +71,10 @@ export function AppRouter() {
             <Route path="profile" element={<ProfilePage />} />
 
             <Route element={<RequireAdmin />}>
-              <Route path="admin" element={<StubPage title="Админ-панель" stage={7} />} />
-              <Route path="admin/tracks" element={<StubPage title="Админ: треки" stage={7} />} />
-              <Route path="admin/users" element={<StubPage title="Админ: пользователи" stage={7} />} />
-              <Route path="admin/monitoring" element={<StubPage title="Админ: мониторинг" stage={7} />} />
+              <Route path="admin" element={<Suspense fallback={pageFallback}><AdminHomePage /></Suspense>} />
+              <Route path="admin/tracks" element={<Suspense fallback={pageFallback}><AdminContentPage /></Suspense>} />
+              <Route path="admin/users" element={<Suspense fallback={pageFallback}><AdminUsersPage /></Suspense>} />
+              <Route path="admin/monitoring" element={<Suspense fallback={pageFallback}><AdminMonitoringPage /></Suspense>} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
