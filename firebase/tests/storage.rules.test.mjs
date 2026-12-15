@@ -3,7 +3,7 @@
  * поэтому нужны оба эмулятора: firebase emulators:exec --only firestore,storage ...
  */
 import { readFileSync } from 'node:fs';
-import { after, before, describe, it } from 'node:test';
+import { after, before, beforeEach, describe, it } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 
 let env;
@@ -12,21 +12,27 @@ const bytes = (size) => new Uint8Array(size);
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 
 before(async () => {
+  // projectId обязан совпадать с проектом эмулятора (--project demo-luma):
+  // кросс-сервисный firestore.get из правил Storage читает документы именно из него.
   env = await initializeTestEnvironment({
-    projectId: 'demo-luma-storage',
+    projectId: 'demo-luma',
     firestore: { rules: read('firestore.rules') },
     storage: { rules: read('storage.rules') },
   });
-  // Роли берутся из Firestore: создаём админа и обычного пользователя в обход правил
+  // Уже существующий файл — для проверки чтения
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.storage().ref('audio/t1/existing.mp3').put(bytes(10), { contentType: 'audio/mpeg' });
+  });
+});
+
+// Роли берутся из Firestore: создаём админа и обычного пользователя в обход правил.
+// Делаем это перед каждым тестом, чтобы данные не зависели от порядка запуска тестов.
+beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await db.doc('users/admin').set({ role: 'admin', isBlocked: false });
     await db.doc('users/alice').set({ role: 'user', isBlocked: false });
     await db.doc('users/blockedAdmin').set({ role: 'admin', isBlocked: true });
-  });
-  // Уже существующий файл — для проверки чтения
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    await ctx.storage().ref('audio/t1/existing.mp3').put(bytes(10), { contentType: 'audio/mpeg' });
   });
 });
 
