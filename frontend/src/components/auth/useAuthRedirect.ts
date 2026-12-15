@@ -15,7 +15,7 @@ export function useAuthRedirect(): void {
   const router = useRouter();
   const params = useSearchParams();
   const status = useAppSelector((state) => state.auth.status);
-  const next = safeNextPath(params.get('next'));
+  const next = safeNextPath(params?.get('next') ?? null);
 
   useEffect(() => {
     if (status === 'authenticated') router.replace(next);
