@@ -9,6 +9,7 @@ import TextField from '@mui/material/TextField';
 import { ru } from '@/i18n/ru';
 import { loginUser } from '@/lib/authService';
 import { errorMessage } from '@/lib/errors';
+import { isFirebaseConfigured } from '@/lib/firebase';
 import { textFieldProps } from '@/lib/formHelpers';
 import { loginSchema } from '@/lib/validation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -42,7 +43,12 @@ export function LoginForm() {
     },
   });
 
-  const shownError = error ?? sessionError;
+  // Firebase не настроен — константа сборки, одинаковая на сервере и клиенте.
+  // Рендерим детерминированно: AuthListener выставляет ту же ошибку в эффекте,
+  // но он срабатывает раньше гидратации Suspense-границы страницы, из-за чего
+  // серверный HTML (без алерта) не совпадал с клиентским (с алертом).
+  const notConfigured = !isFirebaseConfigured();
+  const shownError = notConfigured ? ru.authErrors.notConfigured : (error ?? sessionError);
 
   return (
     <AuthCard title={ru.auth.loginTitle}>
