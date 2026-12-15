@@ -29,3 +29,6 @@ Thumbs.db
 # музыка из исходника
 музык/
 *.mp3
+
+luma-stage*/
+*.zip

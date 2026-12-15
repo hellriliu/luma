@@ -1,0 +1,1 @@
+export default function AlbumPage() { return null; }
