@@ -10,6 +10,7 @@ service firebase.storage {
     // Роль берём из Firestore (кросс-сервисное правило)
     function isAdmin() {
       return signedIn()
+        && exists(/databases/(default)/documents/users/$(request.auth.uid))
         && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
         && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.isBlocked == false;
     }
