@@ -1,7 +1,7 @@
 import { FirebaseError } from 'firebase/app';
 import { doc, setDoc, Timestamp } from 'firebase/firestore';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { getFirebase } from './firebase.ts';
+import { getFirebase } from './firebase';
 import type { ListenEvent } from './listenTracker';
 
 /**

@@ -7,10 +7,11 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // Роль берём из Firestore (кросс-сервисное правило)
+    // Роль берём из Firestore (кросс-сервисное правило).
+    // В одной проверке правил Storage допускается не более двух обращений к Firestore,
+    // поэтому документ пользователя читаем ровно дважды (роль и признак блокировки).
     function isAdmin() {
       return signedIn()
-        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)) != null
         && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
         && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.isBlocked == false;
     }
